@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.0.0"
+  },
+  "description": "StallSentinel \u2014 Jira stall & delivery-risk context for AI agents (Forge rovo:mcp + rovo:skill + rovo:agent)",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "stall-sentinel",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/risk.test.js"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

@@ -1,0 +1,156 @@
+# StallSentinel — Forge app for Atlassian Codegeist 2026
+# Category: Apps for Software Teams
+# Bonus: Best app with Atlassian MCP (rovo:mcp) + Best Agents (rovo:agent + rovo:skill)
+# Format verified against official docs 2026-12-12:
+#   https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/
+#   https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/
+#   https://developer.atlassian.com/platform/forge/read-jira-issues-with-a-rovo-mcp-tool/
+# TODO after `forge register`: it mints app.id into this file automatically.
+modules:
+  rovo:mcp:
+    - key: stall-sentinel-mcp
+      name: StallSentinel MCP
+      tools:
+        - scan-project-risks
+        - standup-digest
+        - explain-issue-risk
+        - workload-balance
+        - draft-mitigation
+  rovo:skill:
+    - key: stall-sentinel-skill
+      source:
+        dir: skills/stall-sentinel
+      dependencies:
+        tools:
+          - scan-project-risks
+          - standup-digest
+          - explain-issue-risk
+          - workload-balance
+          - draft-mitigation
+  rovo:agent:
+    - key: stall-sentinel-agent
+      name: Stall Sentinel
+      description: Finds stalled, overdue and blocked Jira work and drafts the next action.
+      prompt: >
+        You are Stall Sentinel, a delivery-risk analyst for software teams. Use
+        your tools to scan a Jira project for overdue, stale, unassigned and
+        blocked issues; explain any single issue's risk factors; summarise
+        recent movement for standup; check workload balance; and draft a
+        mitigation comment the user can post. Always cite issue keys and the
+        transparent risk factors behind every score. Never invent issues, dates
+        or assignees: if a tool returns nothing, say so.
+      skills:
+        - stall-sentinel-skill
+  action:
+    - key: scan-project-risks
+      name: Scan project risks
+      function: scan-project-risks-fn
+      actionVerb: GET
+      description: >
+        Scan a Jira project's open issues and rank them by a transparent 0-100
+        delivery-risk score (overdue, stale, unassigned, high priority,
+        blocked). Use when asked what is at risk, stalled, or likely to slip in
+        a project. Read-only.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN or ENG.
+        staleDays:
+          title: Stale threshold (days)
+          type: number
+          required: false
+          description: Days without an update before an open issue counts as stale.
+            Default 7.
+        limit:
+          title: Max issues to return
+          type: number
+          required: false
+          description: Maximum ranked issues to return. Default 10, max 25.
+    - key: standup-digest
+      name: Standup digest
+      function: standup-digest-fn
+      actionVerb: GET
+      description: >
+        Summarise a Jira project's recent movement for standup - issues updated
+        in the last N hours grouped by assignee, plus work in progress that has
+        gone quiet. Read-only.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN or ENG.
+        hours:
+          title: Lookback window (hours)
+          type: number
+          required: false
+          description: How far back to look for updates. Default 24.
+    - key: explain-issue-risk
+      name: Explain issue risk
+      function: explain-issue-risk-fn
+      actionVerb: GET
+      description: >
+        Explain one Jira issue's delivery-risk score factor by factor - overdue,
+        staleness, ownership, priority and blockers. Read-only.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example KAN-3.
+    - key: workload-balance
+      name: Workload balance
+      function: workload-balance-fn
+      actionVerb: GET
+      description: >
+        Show how open and in-progress Jira work is distributed across assignees
+        in a project, flagging concentration and unassigned work. Read-only.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN or ENG.
+    - key: draft-mitigation
+      name: Draft mitigation
+      function: draft-mitigation-fn
+      actionVerb: GET
+      description: >
+        For one at-risk Jira issue, draft a ready-to-post comment asking for an
+        update plus concrete next actions matched to its risk factors. Draft
+        only - never writes to Jira.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example KAN-3.
+  function:
+    - key: scan-project-risks-fn
+      handler: stall-sentinel-mcp.scanProjectRisks
+    - key: standup-digest-fn
+      handler: stall-sentinel-mcp.standupDigest
+    - key: explain-issue-risk-fn
+      handler: stall-sentinel-mcp.explainIssueRisk
+    - key: workload-balance-fn
+      handler: stall-sentinel-mcp.workloadBalance
+    - key: draft-mitigation-fn
+      handler: stall-sentinel-mcp.draftMitigation
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: sentinel
+    description: Find stalled, overdue and blocked Jira work; draft the next action.
+    keywords:
+      - jira-risk
+      - standup
+      - blockers
+  id: ari:cloud:ecosystem::app/b70df6f1-da1b-40f4-a322-cf155e6a0131
