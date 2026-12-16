@@ -87,7 +87,7 @@ Agent (`rovo:agent`), Jira Cloud REST API, Node.js.
 ## Try it / installation (for judges)
 - Installation link: TODO — paste the Forge sharing/installation link
   (production deploy → Developer Console → Distribution → Sharing).
-- MCP endpoint: `https://mcp.atlassian.com/forge/TODO-appId`
+- MCP endpoint: `https://mcp.atlassian.com/forge/b70df6f1-da1b-40f4-a322-cf155e6a0131`
   (site admin must enable the app's tools in Atlassian Administration →
   Apps → Sites → Connected apps for external MCP clients).
 - Setup: install on Jira, approve the single `read:jira-work` scope, open
@@ -96,7 +96,7 @@ Agent (`rovo:agent`), Jira Cloud REST API, Node.js.
   1. "What is at risk in project KAN?" (use any project key on your site)
   2. "Give me a standup digest for KAN."
   3. "Why is KAN-3 risky, and draft a nudge to its owner?"
-- Source repo: TODO — public GitHub URL.
+- Source repo: https://github.com/fruitanna/stall-sentinel
 
 ## Demo video script (<5 min hard cap; judges may stop at 3:00 — front-load value)
 Target runtime ~2:45. Public YouTube, English narration or captions.
